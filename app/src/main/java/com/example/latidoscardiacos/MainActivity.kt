@@ -1076,7 +1076,7 @@ fun PantallaPrincipal(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // --- EVIDENCIA DE INTEGRIDAD Y SEGURIDAD IOT (Rúbrica 3.1.1.2 & ISO 27000) ---
+        // --- EVIDENCIA DE INTEGRIDAD Y SEGURIDAD IOT (ISO 27000) ---
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
@@ -1086,7 +1086,7 @@ fun PantallaPrincipal(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "🛡️ Evidencia de Integridad de Datos (Rúbrica 3.1.1.2)",
+                    text = "🛡️ Evidencia de Integridad de Datos (ISO 27000)",
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
                 )
@@ -1104,7 +1104,7 @@ fun PantallaPrincipal(
                     onClick = {
                         Toast.makeText(
                             context,
-                            "✅ EVIDENCIA 3.1.1.2:\nLectura Sensor Arduino: $bpmEvidencia BPM\nTrama Leída: {\"bpm\":$bpmEvidencia,\"chk\":\"$hashPrueba\"}\nChecksum Calculado Android: $hashPrueba\nEstado: INTEGRIDAD 100% VALIDADA (Sin Alteraciones)",
+                            "✅ EVIDENCIA DE INTEGRIDAD:\nLectura Sensor Arduino: $bpmEvidencia BPM\nTrama Leída: {\"bpm\":$bpmEvidencia,\"chk\":\"$hashPrueba\"}\nChecksum Calculado Android: $hashPrueba\nEstado: INTEGRIDAD 100% VALIDADA (Sin Alteraciones)",
                             Toast.LENGTH_LONG
                         ).show()
                     },
@@ -1112,14 +1112,14 @@ fun PantallaPrincipal(
                 ) {
                     Icon(imageVector = Icons.Filled.Save, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Generar Evidencia de Integridad (Informe)", fontSize = 13.sp)
+                    Text("Generar Evidencia de Integridad", fontSize = 13.sp)
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // --- PLAN DE CONTINGENCIA Y CONTINUIDAD OPERATIVA (Rúbrica 3.1.4.13) ---
+        // --- PLAN DE CONTINGENCIA Y CONTINUIDAD OPERATIVA ---
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
@@ -1129,7 +1129,7 @@ fun PantallaPrincipal(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "🚨 Plan de Contingencia Operativa (Rúbrica 3.1.4.13)",
+                    text = "🚨 Plan de Contingencia Operativa",
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
                 )
@@ -1144,7 +1144,7 @@ fun PantallaPrincipal(
                     onClick = {
                         Toast.makeText(
                             context,
-                            "✅ PLAN DE CONTINGENCIA 3.1.4.13:\n1. Desconexión de red/Bluetooth capturada en catch (sin crash).\n2. Alarma autónoma activa en Hardware Arduino (Pin D5).\n3. Búfer local guardado en Room DB.\n4. Bucle de reconexión activa cada 3s.",
+                            "✅ PLAN DE CONTINGENCIA:\n1. Desconexión de red/Bluetooth capturada en catch (sin crash).\n2. Alarma autónoma activa en Hardware Arduino (Pin D5).\n3. Búfer local guardado en Room DB.\n4. Bucle de reconexión activa cada 3s.",
                             Toast.LENGTH_LONG
                         ).show()
                     },
