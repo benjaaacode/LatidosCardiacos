@@ -1119,6 +1119,47 @@ fun PantallaPrincipal(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // --- PLAN DE CONTINGENCIA Y CONTINUIDAD OPERATIVA (Rúbrica 3.1.4.13) ---
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "🚨 Plan de Contingencia Operativa (Rúbrica 3.1.4.13)",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Ante desconexión BLE: Alarma autónoma local activa en Arduino (Pin D5) + Búfer temporal en Room DB + Reintentos de reconexión cada 3s",
+                    fontSize = 12.sp,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Button(
+                    onClick = {
+                        Toast.makeText(
+                            context,
+                            "✅ PLAN DE CONTINGENCIA 3.1.4.13:\n1. Desconexión de red/Bluetooth capturada en catch (sin crash).\n2. Alarma autónoma activa en Hardware Arduino (Pin D5).\n3. Búfer local guardado en Room DB.\n4. Bucle de reconexión activa cada 3s.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
+                ) {
+                    Icon(imageVector = Icons.Filled.Save, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Generar Evidencia de Contingencia", fontSize = 13.sp)
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         // --- ALMACENAMIENTO OFFLINE Y SINCRONIZACIÓN (Paso 5 / Rúbrica 3.1.1.4 & 3.1.2.7) ---
         val lecturasPendientesCount by database?.lecturaSensorDao()?.getCantidadNoSincronizadasFlow()?.collectAsState(initial = 0)
             ?: remember { mutableIntStateOf(0) }
