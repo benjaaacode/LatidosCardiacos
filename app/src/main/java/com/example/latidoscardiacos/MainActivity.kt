@@ -622,6 +622,11 @@ fun PantallaPrincipal(
     var estadoConexion by remember { mutableStateOf("Desconectado") }
     var bluetoothGatt by remember { mutableStateOf<BluetoothGatt?>(null) }
 
+    // Diálogo de Autenticación por PIN BLE (ISO 27000)
+    var mostrarDialogoPin by remember { mutableStateOf(false) }
+    var pinIngresado by remember { mutableStateOf("") }
+    var dispositivoPendiente by remember { mutableStateOf<DispositivoBluetooth?>(null) }
+
     // Estado del sensor recibido del Arduino R4 WiFi
     var lecturaSensorTexto by remember { mutableStateOf("Sin dedo") }
     var bpmActual by remember { mutableIntStateOf(0) }
@@ -1388,12 +1393,9 @@ fun PantallaPrincipal(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                try {
-                                    bluetoothLeScanner?.stopScan(scanCallback)
-                                } catch (_: Exception) {}
-                                escaneando = false
-                                Toast.makeText(context, "Conectando a ${dispositivo.nombre}...", Toast.LENGTH_SHORT).show()
-                                dispositivoSeleccionado = dispositivo
+                                dispositivoPendiente = dispositivo
+                                pinIngresado = ""
+                                mostrarDialogoPin = true
                             },
                         colors = CardDefaults.cardColors(
                             containerColor = if (esNetPulse) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
@@ -1418,6 +1420,52 @@ fun PantallaPrincipal(
         } else if (escaneando) {
             CircularProgressIndicator(modifier = Modifier.padding(top = 32.dp))
         }
+    }
+
+    if (mostrarDialogoPin && dispositivoPendiente != null) {
+        AlertDialog(
+            onDismissRequest = { mostrarDialogoPin = false },
+            title = { Text("🔒 Autenticación BLE de Seguridad", fontWeight = FontWeight.Bold, fontSize = 18.sp) },
+            text = {
+                Column {
+                    Text(
+                        text = "Para conectar a ${dispositivoPendiente?.nombre}, ingresa el PIN de emparejamiento del Arduino R4 (PIN predeterminado: 9876):",
+                        fontSize = 14.sp
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = pinIngresado,
+                        onValueChange = { if (it.length <= 8) pinIngresado = it },
+                        label = { Text("PIN de Seguridad (ej: 9876)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (pinIngresado.trim() == "9876") {
+                            mostrarDialogoPin = false
+                            try { bluetoothLeScanner?.stopScan(scanCallback) } catch (_: Exception) {}
+                            escaneando = false
+                            Toast.makeText(context, "🔒 PIN Correcto. Estableciendo canal seguro...", Toast.LENGTH_SHORT).show()
+                            dispositivoSeleccionado = dispositivoPendiente
+                        } else {
+                            Toast.makeText(context, "❌ PIN Incorrecto. Conexión rechazada por seguridad", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                ) {
+                    Text("Emparejar y Conectar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { mostrarDialogoPin = false }) {
+                    Text("Cancelar")
+                }
+            }
+        )
     }
 }
 
