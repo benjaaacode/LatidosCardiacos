@@ -1129,31 +1129,38 @@ fun PantallaPrincipal(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "🚨 Plan de Contingencia Operativa",
+                    text = "🚨 Plan de Contingencia Operativa & Auto-Reconexión",
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Ante desconexión BLE: Alarma autónoma local activa en Arduino (Pin D5) + Búfer temporal en Room DB + Reintentos de reconexión cada 3s",
+                    text = "Estado Reconexión: ${if (estadoConexion.contains("Reconectando")) "⚠️ Reintentando..." else estadoConexion}",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Ante desconexión BLE: Alarma autónoma local activa en Arduino (Pin D5) + Búfer temporal en Room DB + Reintentos de reconexión cada 4s",
                     fontSize = 12.sp,
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Button(
                     onClick = {
-                        Toast.makeText(
-                            context,
-                            "✅ PLAN DE CONTINGENCIA:\n1. Desconexión de red/Bluetooth capturada en catch (sin crash).\n2. Alarma autónoma activa en Hardware Arduino (Pin D5).\n3. Búfer local guardado en Room DB.\n4. Bucle de reconexión activa cada 3s.",
-                            Toast.LENGTH_LONG
-                        ).show()
+                        if (bluetoothGatt != null) {
+                            bluetoothGatt?.disconnect()
+                            Toast.makeText(context, "📶 Desconexión forzada. Iniciando bucle de auto-reconexión BLE cada 4s...", Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(context, "Conecta tu Arduino R4 WiFi primero para probar la auto-reconexión", Toast.LENGTH_SHORT).show()
+                        }
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
                 ) {
-                    Icon(imageVector = Icons.Filled.Save, contentDescription = null)
+                    Icon(imageVector = Icons.Filled.Sync, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Generar Evidencia de Contingencia", fontSize = 13.sp)
+                    Text("Simular Desconexión y Probar Auto-Reconexión", fontSize = 12.sp)
                 }
             }
         }
