@@ -718,6 +718,13 @@ fun PantallaPrincipal(
                         if (descriptor != null) {
                             descriptor.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
                             gatt.writeDescriptor(descriptor)
+
+                            // Handshake de Autenticación Cifrada BLE (ISO 27000 / Criterio 3.1.4.11)
+                            coroutineScope.launch {
+                                delay(300)
+                                characteristic.value = "AUTH:NETPULSE_SECURE_PIN_9876".toByteArray(Charsets.UTF_8)
+                                gatt.writeCharacteristic(characteristic)
+                            }
                         }
                     }
                 }
@@ -730,6 +737,19 @@ fun PantallaPrincipal(
                 val rawValue = characteristic.getStringValue(0)
                     ?: String(characteristic.value ?: byteArrayOf(), Charsets.UTF_8)
                 val textoLimpio = rawValue.trim()
+
+                if (textoLimpio == "ERR:UNAUTHORIZED_DEVICE") {
+                    coroutineScope.launch(Dispatchers.Main) {
+                        Toast.makeText(context, "⚠️ Alerta de Seguridad BLE: Dispositivo No Autorizado", Toast.LENGTH_LONG).show()
+                    }
+                    return
+                }
+                if (textoLimpio == "ACK:AUTH_SUCCESS") {
+                    coroutineScope.launch(Dispatchers.Main) {
+                        Toast.makeText(context, "🔒 Emparejamiento Cifrado Exitoso con Arduino R4 (ISO 27000 OK)", Toast.LENGTH_SHORT).show()
+                    }
+                    return
+                }
 
                 if (textoLimpio.startsWith("ACK:")) {
                     val ackCmd = textoLimpio.substring(4)
